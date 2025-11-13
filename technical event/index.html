@@ -1,0 +1,1159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Task Management System</title>
+    <style>
+        :root {
+            --primary: #3498db;
+            --secondary: #2c3e50;
+            --success: #2ecc71;
+            --danger: #e74c3c;
+            --warning: #f39c12;
+            --light: #ecf0f1;
+            --dark: #34495e;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        /* Login Page Styles */
+        .login-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+        }
+        
+        .login-box {
+            background: white;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            width: 400px;
+        }
+        
+        .login-title {
+            text-align: center;
+            margin-bottom: 30px;
+            color: var(--secondary);
+        }
+        
+        .user-type-selector {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+        
+        .user-type {
+            flex: 1;
+            text-align: center;
+            padding: 15px;
+            border: 2px solid var(--light);
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .user-type.active {
+            border-color: var(--primary);
+            background-color: rgba(52, 152, 219, 0.1);
+        }
+        
+        .user-type:hover {
+            background-color: rgba(52, 152, 219, 0.05);
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+        
+        .form-control:focus {
+            border-color: var(--primary);
+            outline: none;
+        }
+        
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+            width: 100%;
+        }
+        
+        .btn-primary:hover {
+            background-color: #2980b9;
+        }
+        
+        /* Dashboard Styles */
+        .dashboard {
+            display: none;
+        }
+        
+        .header {
+            background-color: white;
+            padding: 15px 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--primary);
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .sidebar {
+            width: 250px;
+            background-color: var(--secondary);
+            color: white;
+            height: calc(100vh - 70px);
+            position: fixed;
+            top: 70px;
+            left: 0;
+            overflow-y: auto;
+        }
+        
+        .sidebar-menu {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .sidebar-menu li {
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .sidebar-menu a {
+            display: block;
+            padding: 15px 20px;
+            color: white;
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+        
+        .sidebar-menu a:hover, .sidebar-menu a.active {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+        
+        .main-content {
+            margin-left: 250px;
+            padding: 20px;
+            min-height: calc(100vh - 70px);
+        }
+        
+        .page {
+            display: none;
+            background-color: white;
+            padding: 20px;
+            border-radius: 5px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .page.active {
+            display: block;
+        }
+        
+        .page-title {
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+            color: var(--secondary);
+        }
+        
+        /* Table Styles */
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        
+        .table th, .table td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .table th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+        }
+        
+        .table tr:hover {
+            background-color: #f8f9fa;
+        }
+        
+        /* Form Styles */
+        .form-row {
+            display: flex;
+            flex-wrap: wrap;
+            margin: 0 -10px;
+        }
+        
+        .form-col {
+            flex: 1;
+            padding: 0 10px;
+            min-width: 250px;
+        }
+        
+        .radio-group, .checkbox-group {
+            display: flex;
+            gap: 15px;
+            margin: 10px 0;
+        }
+        
+        .radio-item, .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .btn-success {
+            background-color: var(--success);
+            color: white;
+        }
+        
+        .btn-danger {
+            background-color: var(--danger);
+            color: white;
+        }
+        
+        .btn-warning {
+            background-color: var(--warning);
+            color: white;
+        }
+        
+        /* Card Styles */
+        .card {
+            background-color: white;
+            border-radius: 5px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .card-title {
+            font-size: 18px;
+            margin-bottom: 15px;
+            color: var(--secondary);
+        }
+        
+        /* Validation Styles */
+        .error {
+            color: var(--danger);
+            font-size: 14px;
+            margin-top: 5px;
+            display: none;
+        }
+        
+        .has-error .form-control {
+            border-color: var(--danger);
+        }
+        
+        .has-error .error {
+            display: block;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 100%;
+                height: auto;
+                position: static;
+            }
+            
+            .main-content {
+                margin-left: 0;
+            }
+            
+            .form-col {
+                flex: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Page -->
+    <div id="login-page" class="login-container">
+        <div class="login-box">
+            <h1 class="login-title">Task Management System</h1>
+            
+            <div class="user-type-selector">
+                <div class="user-type active" data-type="user">User</div>
+                <div class="user-type" data-type="admin">Admin</div>
+                <div class="user-type" data-type="vendor">Vendor</div>
+            </div>
+            
+            <form id="login-form">
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" class="form-control" placeholder="Enter username" required>
+                    <div class="error" id="username-error">Username is required</div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" class="form-control" placeholder="Enter password" required>
+                    <div class="error" id="password-error">Password is required</div>
+                </div>
+                
+                <button type="submit" class="btn btn-primary">Login</button>
+            </form>
+        </div>
+    </div>
+    
+    <!-- User Dashboard -->
+    <div id="user-dashboard" class="dashboard">
+        <div class="header">
+            <div class="logo">Task Manager</div>
+            <div class="user-info">
+                <span>Welcome <span id="user-name">Ashutosh Upadhyay</span></span>
+                <button id="logout-btn" class="btn btn-danger">Logout</button>
+            </div>
+        </div>
+        
+        <div class="sidebar">
+            <ul class="sidebar-menu">
+                <li><a href="#" class="menu-item active" data-page="your-items">Your Items</a></li>
+                <li><a href="#" class="menu-item" data-page="add-items">Add New Items</a></li>
+                <li><a href="#" class="menu-item" data-page="transactions">Transactions</a></li>
+            </ul>
+        </div>
+        
+        <div class="main-content">
+            <!-- Your Items Page -->
+            <div id="your-items" class="page active">
+                <h2 class="page-title">Your Items</h2>
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Task ID</th>
+                            <th>Description</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>#1</td>
+                            <td>Go to market</td>
+                            <td><span class="status-pending">Pending</span></td>
+                            <td>
+                                <button class="btn btn-primary">Edit</button>
+                                <button class="btn btn-danger">Delete</button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>#2</td>
+                            <td>Coding time</td>
+                            <td><span class="status-in-progress">In Progress</span></td>
+                            <td>
+                                <button class="btn btn-primary">Edit</button>
+                                <button class="btn btn-danger">Delete</button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>#3</td>
+                            <td>Practice time</td>
+                            <td><span class="status-completed">Completed</span></td>
+                            <td>
+                                <button class="btn btn-primary">Edit</button>
+                                <button class="btn btn-danger">Delete</button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- Add New Items Page -->
+            <div id="add-items" class="page">
+                <h2 class="page-title">Add New Item</h2>
+                <form id="add-item-form">
+                    <div class="form-row">
+                        <div class="form-col">
+                            <div class="form-group">
+                                <label for="item-name">Item Name</label>
+                                <input type="text" id="item-name" class="form-control" required>
+                                <div class="error" id="item-name-error">Item name is required</div>
+                            </div>
+                        </div>
+                        <div class="form-col">
+                            <div class="form-group">
+                                <label for="item-category">Category</label>
+                                <select id="item-category" class="form-control" required>
+                                    <option value="">Select Category</option>
+                                    <option value="work">Work</option>
+                                    <option value="personal">Personal</option>
+                                    <option value="shopping">Shopping</option>
+                                    <option value="health">Health</option>
+                                </select>
+                                <div class="error" id="item-category-error">Category is required</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="item-description">Description</label>
+                        <textarea id="item-description" class="form-control" rows="4"></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Priority</label>
+                        <div class="radio-group">
+                            <div class="radio-item">
+                                <input type="radio" id="priority-low" name="priority" value="low" checked>
+                                <label for="priority-low">Low</label>
+                            </div>
+                            <div class="radio-item">
+                                <input type="radio" id="priority-medium" name="priority" value="medium">
+                                <label for="priority-medium">Medium</label>
+                            </div>
+                            <div class="radio-item">
+                                <input type="radio" id="priority-high" name="priority" value="high">
+                                <label for="priority-high">High</label>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="item-reminder">
+                            <label for="item-reminder">Set Reminder</label>
+                        </div>
+                    </div>
+                    
+                    <div class="btn-group">
+                        <button type="submit" class="btn btn-success">Add Item</button>
+                        <button type="reset" class="btn btn-warning">Reset</button>
+                    </div>
+                </form>
+            </div>
+            
+            <!-- Transactions Page -->
+            <div id="transactions" class="page">
+                <h2 class="page-title">Transactions</h2>
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Transaction ID</th>
+                            <th>Date</th>
+                            <th>Description</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>TXN001</td>
+                            <td>2025-06-18</td>
+                            <td>Monthly Subscription</td>
+                            <td>$19.99</td>
+                            <td><span class="status-completed">Completed</span></td>
+                        </tr>
+                        <tr>
+                            <td>TXN002</td>
+                            <td>2025-06-15</td>
+                            <td>Premium Features</td>
+                            <td>$9.99</td>
+                            <td><span class="status-pending">Pending</span></td>
+                        </tr>
+                        <tr>
+                            <td>TXN003</td>
+                            <td>2025-06-10</td>
+                            <td>Annual Renewal</td>
+                            <td>$99.99</td>
+                            <td><span class="status-completed">Completed</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Admin Dashboard -->
+    <div id="admin-dashboard" class="dashboard">
+        <div class="header">
+            <div class="logo">Task Manager</div>
+            <div class="user-info">
+                <span>Welcome Admin</span>
+                <button id="admin-logout-btn" class="btn btn-danger">Logout</button>
+            </div>
+        </div>
+        
+        <div class="sidebar">
+            <ul class="sidebar-menu">
+                <li><a href="#" class="menu-item active" data-page="add-membership">Add Membership</a></li>
+                <li><a href="#" class="menu-item" data-page="update-membership">Update Membership</a></li>
+                <li><a href="#" class="menu-item" data-page="user-management">User Management</a></li>
+                <li><a href="#" class="menu-item" data-page="vendor-management">Vendor Management</a></li>
+            </ul>
+        </div>
+        
+        <div class="main-content">
+            <!-- Add Membership Page -->
+            <div id="add-membership" class="page active">
+                <h2 class="page-title">Add Membership</h2>
+                <form id="add-membership-form">
+                    <div class="form-row">
+                        <div class="form-col">
+                            <div class="form-group">
+                                <label for="member-name">Member Name</label>
+                                <input type="text" id="member-name" class="form-control" required>
+                                <div class="error" id="member-name-error">Member name is required</div>
+                            </div>
+                        </div>
+                        <div class="form-col">
+                            <div class="form-group">
+                                <label for="member-email">Email</label>
+                                <input type="email" id="member-email" class="form-control" required>
+                                <div class="error" id="member-email-error">Valid email is required</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-col">
+                            <div class="form-group">
+                                <label for="member-phone">Phone</label>
+                                <input type="tel" id="member-phone" class="form-control" required>
+                                <div class="error" id="member-phone-error">Phone number is required</div>
+                            </div>
+                        </div>
+                        <div class="form-col">
+                            <div class="form-group">
+                                <label for="member-address">Address</label>
+                                <input type="text" id="member-address" class="form-control" required>
+                                <div class="error" id="member-address-error">Address is required</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Membership Duration</label>
+                        <div class="radio-group">
+                            <div class="radio-item">
+                                <input type="radio" id="duration-6" name="duration" value="6" checked>
+                                <label for="duration-6">6 Months</label>
+                            </div>
+                            <div class="radio-item">
+                                <input type="radio" id="duration-12" name="duration" value="12">
+                                <label for="duration-12">1 Year</label>
+                            </div>
+                            <div class="radio-item">
+                                <input type="radio" id="duration-24" name="duration" value="24">
+                                <label for="duration-24">2 Years</label>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="btn-group">
+                        <button type="submit" class="btn btn-success">Add Membership</button>
+                        <button type="reset" class="btn btn-warning">Reset</button>
+                    </div>
+                </form>
+            </div>
+            
+            <!-- Update Membership Page -->
+            <div id="update-membership" class="page">
+                <h2 class="page-title">Update Membership</h2>
+                <form id="update-membership-form">
+                    <div class="form-group">
+                        <label for="membership-number">Membership Number</label>
+                        <input type="text" id="membership-number" class="form-control" required>
+                        <div class="error" id="membership-number-error">Membership number is required</div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-col">
+                            <div class="form-group">
+                                <label for="update-member-name">Member Name</label>
+                                <input type="text" id="update-member-name" class="form-control" readonly>
+                            </div>
+                        </div>
+                        <div class="form-col">
+                            <div class="form-group">
+                                <label for="update-member-email">Email</label>
+                                <input type="email" id="update-member-email" class="form-control" readonly>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Action</label>
+                        <div class="radio-group">
+                            <div class="radio-item">
+                                <input type="radio" id="action-extend" name="action" value="extend" checked>
+                                <label for="action-extend">Extend Membership</label>
+                            </div>
+                            <div class="radio-item">
+                                <input type="radio" id="action-cancel" name="action" value="cancel">
+                                <label for="action-cancel">Cancel Membership</label>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group" id="extension-duration">
+                        <label>Extension Duration</label>
+                        <div class="radio-group">
+                            <div class="radio-item">
+                                <input type="radio" id="extend-6" name="extension" value="6" checked>
+                                <label for="extend-6">6 Months</label>
+                            </div>
+                            <div class="radio-item">
+                                <input type="radio" id="extend-12" name="extension" value="12">
+                                <label for="extend-12">1 Year</label>
+                            </div>
+                            <div class="radio-item">
+                                <input type="radio" id="extend-24" name="extension" value="24">
+                                <label for="extend-24">2 Years</label>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="btn-group">
+                        <button type="submit" class="btn btn-success">Update Membership</button>
+                        <button type="reset" class="btn btn-warning">Reset</button>
+                    </div>
+                </form>
+            </div>
+            
+            <!-- User Management Page -->
+            <div id="user-management" class="page">
+                <h2 class="page-title">User Management</h2>
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>User ID</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Role</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>USR001</td>
+                            <td>John Doe</td>
+                            <td>john@example.com</td>
+                            <td>User</td>
+                            <td><span class="status-active">Active</span></td>
+                            <td>
+                                <button class="btn btn-primary">Edit</button>
+                                <button class="btn btn-danger">Deactivate</button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>USR002</td>
+                            <td>Jane Smith</td>
+                            <td>jane@example.com</td>
+                            <td>Admin</td>
+                            <td><span class="status-active">Active</span></td>
+                            <td>
+                                <button class="btn btn-primary">Edit</button>
+                                <button class="btn btn-danger">Deactivate</button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>USR003</td>
+                            <td>Bob Johnson</td>
+                            <td>bob@example.com</td>
+                            <td>Vendor</td>
+                            <td><span class="status-inactive">Inactive</span></td>
+                            <td>
+                                <button class="btn btn-primary">Edit</button>
+                                <button class="btn btn-success">Activate</button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- Vendor Management Page -->
+            <div id="vendor-management" class="page">
+                <h2 class="page-title">Vendor Management</h2>
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Vendor ID</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Services</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>VND001</td>
+                            <td>Tech Solutions Inc.</td>
+                            <td>info@techsolutions.com</td>
+                            <td>IT Services</td>
+                            <td><span class="status-active">Active</span></td>
+                            <td>
+                                <button class="btn btn-primary">Edit</button>
+                                <button class="btn btn-danger">Deactivate</button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>VND002</td>
+                            <td>Office Supplies Co.</td>
+                            <td>sales@officesupplies.com</td>
+                            <td>Office Products</td>
+                            <td><span class="status-active">Active</span></td>
+                            <td>
+                                <button class="btn btn-primary">Edit</button>
+                                <button class="btn btn-danger">Deactivate</button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>VND003</td>
+                            <td>Clean Team Services</td>
+                            <td>contact@cleanteam.com</td>
+                            <td>Cleaning</td>
+                            <td><span class="status-inactive">Inactive</span></td>
+                            <td>
+                                <button class="btn btn-primary">Edit</button>
+                                <button class="btn btn-success">Activate</button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Vendor Dashboard -->
+    <div id="vendor-dashboard" class="dashboard">
+        <div class="header">
+            <div class="logo">Task Manager</div>
+            <div class="user-info">
+                <span>Welcome Vendor</span>
+                <button id="vendor-logout-btn" class="btn btn-danger">Logout</button>
+            </div>
+        </div>
+        
+        <div class="sidebar">
+            <ul class="sidebar-menu">
+                <li><a href="#" class="menu-item active" data-page="vendor-carts">Carts</a></li>
+                <li><a href="#" class="menu-item" data-page="guest-list">Guest List</a></li>
+                <li><a href="#" class="menu-item" data-page="order-status">Order Status</a></li>
+            </ul>
+        </div>
+        
+        <div class="main-content">
+            <!-- Carts Page -->
+            <div id="vendor-carts" class="page active">
+                <h2 class="page-title">Carts</h2>
+                <div class="card">
+                    <h3 class="card-title">Cart Details</h3>
+                    <div class="form-row">
+                        <div class="form-col">
+                            <div class="form-group">
+                                <label for="cart-id">Cart ID</label>
+                                <input type="text" id="cart-id" class="form-control" value="CRT001" readonly>
+                            </div>
+                        </div>
+                        <div class="form-col">
+                            <div class="form-group">
+                                <label for="cart-status">Status</label>
+                                <input type="text" id="cart-status" class="form-control" value="Pending" readonly>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="cart-items">Items</label>
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Item</th>
+                                    <th>Quantity</th>
+                                    <th>Price</th>
+                                    <th>Total</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Product A</td>
+                                    <td>2</td>
+                                    <td>$25.00</td>
+                                    <td>$50.00</td>
+                                </tr>
+                                <tr>
+                                    <td>Product B</td>
+                                    <td>1</td>
+                                    <td>$40.00</td>
+                                    <td>$40.00</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="total-amount">Total Amount</label>
+                        <input type="text" id="total-amount" class="form-control" value="$90.00" readonly>
+                    </div>
+                    
+                    <div class="btn-group">
+                        <button class="btn btn-success">Process Payment</button>
+                        <button class="btn btn-danger">Cancel Cart</button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Guest List Page -->
+            <div id="guest-list" class="page">
+                <h2 class="page-title">Guest List</h2>
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Guest ID</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Phone</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>GST001</td>
+                            <td>Michael Brown</td>
+                            <td>michael@example.com</td>
+                            <td>(555) 123-4567</td>
+                            <td><span class="status-active">Active</span></td>
+                            <td>
+                                <button class="btn btn-primary">Update</button>
+                                <button class="btn btn-danger">Delete</button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>GST002</td>
+                            <td>Sarah Wilson</td>
+                            <td>sarah@example.com</td>
+                            <td>(555) 987-6543</td>
+                            <td><span class="status-active">Active</span></td>
+                            <td>
+                                <button class="btn btn-primary">Update</button>
+                                <button class="btn btn-danger">Delete</button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>GST003</td>
+                            <td>David Miller</td>
+                            <td>david@example.com</td>
+                            <td>(555) 456-7890</td>
+                            <td><span class="status-inactive">Inactive</span></td>
+                            <td>
+                                <button class="btn btn-primary">Update</button>
+                                <button class="btn btn-danger">Delete</button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- Order Status Page -->
+            <div id="order-status" class="page">
+                <h2 class="page-title">Order Status</h2>
+                <div class="form-group">
+                    <label for="order-id">Order ID</label>
+                    <input type="text" id="order-id" class="form-control" placeholder="Enter Order ID">
+                </div>
+                <button class="btn btn-primary">Check Status</button>
+                
+                <div class="card" style="margin-top: 20px; display: none;" id="order-details">
+                    <h3 class="card-title">Order Details</h3>
+                    <div class="form-row">
+                        <div class="form-col">
+                            <div class="form-group">
+                                <label for="order-customer">Customer</label>
+                                <input type="text" id="order-customer" class="form-control" readonly>
+                            </div>
+                        </div>
+                        <div class="form-col">
+                            <div class="form-group">
+                                <label for="order-date">Order Date</label>
+                                <input type="text" id="order-date" class="form-control" readonly>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="order-items">Items</label>
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Item</th>
+                                    <th>Quantity</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="order-items-body">
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="overall-status">Overall Status</label>
+                        <input type="text" id="overall-status" class="form-control" readonly>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // DOM Elements
+        const loginPage = document.getElementById('login-page');
+        const userDashboard = document.getElementById('user-dashboard');
+        const adminDashboard = document.getElementById('admin-dashboard');
+        const vendorDashboard = document.getElementById('vendor-dashboard');
+        const loginForm = document.getElementById('login-form');
+        const userTypeSelectors = document.querySelectorAll('.user-type');
+        const menuItems = document.querySelectorAll('.menu-item');
+        const pages = document.querySelectorAll('.page');
+        
+        // Current user type (default: user)
+        let currentUserType = 'user';
+        
+        // User Type Selection
+        userTypeSelectors.forEach(selector => {
+            selector.addEventListener('click', () => {
+                userTypeSelectors.forEach(s => s.classList.remove('active'));
+                selector.classList.add('active');
+                currentUserType = selector.getAttribute('data-type');
+            });
+        });
+        
+        // Login Form Submission
+        loginForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            
+            // Basic validation
+            let isValid = true;
+            
+            if (!username) {
+                document.getElementById('username').parentElement.classList.add('has-error');
+                isValid = false;
+            } else {
+                document.getElementById('username').parentElement.classList.remove('has-error');
+            }
+            
+            if (!password) {
+                document.getElementById('password').parentElement.classList.add('has-error');
+                isValid = false;
+            } else {
+                document.getElementById('password').parentElement.classList.remove('has-error');
+            }
+            
+            if (isValid) {
+                // Simulate login process
+                loginPage.style.display = 'none';
+                
+                // Show appropriate dashboard based on user type
+                if (currentUserType === 'user') {
+                    userDashboard.style.display = 'block';
+                    document.getElementById('user-name').textContent = username;
+                } else if (currentUserType === 'admin') {
+                    adminDashboard.style.display = 'block';
+                } else if (currentUserType === 'vendor') {
+                    vendorDashboard.style.display = 'block';
+                }
+                
+                // Store user session (simulated)
+                sessionStorage.setItem('loggedIn', 'true');
+                sessionStorage.setItem('userType', currentUserType);
+                sessionStorage.setItem('username', username);
+            }
+        });
+        
+        // Navigation Menu
+        menuItems.forEach(item => {
+            item.addEventListener('click', (e) => {
+                e.preventDefault();
+                
+                // Remove active class from all menu items
+                menuItems.forEach(i => i.classList.remove('active'));
+                
+                // Add active class to clicked menu item
+                item.classList.add('active');
+                
+                // Hide all pages
+                pages.forEach(page => page.classList.remove('active'));
+                
+                // Show selected page
+                const pageId = item.getAttribute('data-page');
+                document.getElementById(pageId).classList.add('active');
+            });
+        });
+        
+        // Logout Functionality
+        document.getElementById('logout-btn').addEventListener('click', logout);
+        document.getElementById('admin-logout-btn').addEventListener('click', logout);
+        document.getElementById('vendor-logout-btn').addEventListener('click', logout);
+        
+        function logout() {
+            // Clear session
+            sessionStorage.clear();
+            
+            // Hide all dashboards
+            userDashboard.style.display = 'none';
+            adminDashboard.style.display = 'none';
+            vendorDashboard.style.display = 'none';
+            
+            // Show login page
+            loginPage.style.display = 'flex';
+            
+            // Reset login form
+            loginForm.reset();
+        }
+        
+        // Form Validations
+        const forms = document.querySelectorAll('form');
+        forms.forEach(form => {
+            form.addEventListener('submit', (e) => {
+                e.preventDefault();
+                
+                const requiredFields = form.querySelectorAll('[required]');
+                let isValid = true;
+                
+                requiredFields.forEach(field => {
+                    if (!field.value) {
+                        field.parentElement.classList.add('has-error');
+                        isValid = false;
+                    } else {
+                        field.parentElement.classList.remove('has-error');
+                    }
+                });
+                
+                if (isValid) {
+                    alert('Form submitted successfully!');
+                    form.reset();
+                }
+            });
+        });
+        
+        // Update Membership Form - Show/Hide Extension Options
+        const actionRadios = document.querySelectorAll('input[name="action"]');
+        const extensionDuration = document.getElementById('extension-duration');
+        
+        actionRadios.forEach(radio => {
+            radio.addEventListener('change', () => {
+                if (radio.value === 'extend') {
+                    extensionDuration.style.display = 'block';
+                } else {
+                    extensionDuration.style.display = 'none';
+                }
+            });
+        });
+        
+        // Check Session on Page Load
+        window.addEventListener('load', () => {
+            const loggedIn = sessionStorage.getItem('loggedIn');
+            const userType = sessionStorage.getItem('userType');
+            const username = sessionStorage.getItem('username');
+            
+            if (loggedIn === 'true') {
+                loginPage.style.display = 'none';
+                
+                if (userType === 'user') {
+                    userDashboard.style.display = 'block';
+                    document.getElementById('user-name').textContent = username;
+                } else if (userType === 'admin') {
+                    adminDashboard.style.display = 'block';
+                } else if (userType === 'vendor') {
+                    vendorDashboard.style.display = 'block';
+                }
+            }
+        });
+        
+        // Order Status Check
+        document.querySelector('#order-status .btn-primary').addEventListener('click', () => {
+            const orderId = document.getElementById('order-id').value;
+            
+            if (orderId) {
+                // Simulate fetching order details
+                document.getElementById('order-customer').value = 'John Doe';
+                document.getElementById('order-date').value = '2025-06-18';
+                document.getElementById('overall-status').value = 'Processing';
+                
+                // Populate order items
+                const orderItemsBody = document.getElementById('order-items-body');
+                orderItemsBody.innerHTML = `
+                    <tr>
+                        <td>Product A</td>
+                        <td>2</td>
+                        <td>Shipped</td>
+                    </tr>
+                    <tr>
+                        <td>Product B</td>
+                        <td>1</td>
+                        <td>Processing</td>
+                    </tr>
+                `;
+                
+                document.getElementById('order-details').style.display = 'block';
+            } else {
+                alert('Please enter an Order ID');
+            }
+        });
+    </script>
+</body>
+</html>
